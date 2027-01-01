@@ -26,20 +26,25 @@ jobs:
           capture() {
             name="$1"; url="$2"
             echo "Capturing $name <- $url"
-            "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars \
-              --window-size=1280,800 --virtual-time-budget=20000 \
+            "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+              --user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36" \
+              --lang=fr-FR --disable-blink-features=AutomationControlled \
+              --window-size=1280,800 --timeout=45000 --virtual-time-budget=30000 \
+              --run-all-compositor-stages-before-draw \
               --screenshot="assets/projects/$name.png" "$url" || true
           }
           capture excellence   "https://excellence-services-sarl.com"
           capture saint-graal  "https://saintgraalivoirien.com"
           capture alffa        "https://alffaniger.com"
-          capture global       "https://glsolutions.site"
           capture stokari      "https://euphonious-platypus-d21181.netlify.app/auth/connexion"
           capture crm          "https://360crm.excellence-services-sarl.com"
-          if command -v convert >/dev/null 2>&1; then
+          curl -fsSL -A "Mozilla/5.0" -o assets/projects/global.jpg \
+            "https://globalsolutions.one/assets/logos/social-card.jpg" || true
+          MAGICK=$(command -v magick || command -v convert || true)
+          if [ -n "$MAGICK" ]; then
             for f in assets/projects/*.png; do
               [ -f "$f" ] || continue
-              convert "$f" -quality 82 -resize 1200x "${f%.png}.jpg" && rm "$f"
+              "$MAGICK" "$f" -quality 82 -resize 1200x "${f%.png}.jpg" && rm "$f"
             done
           fi
           ls -la assets/projects
