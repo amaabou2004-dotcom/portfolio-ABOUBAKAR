@@ -1,0 +1,55 @@
+name: Capture project previews
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Capture screenshots with headless Chrome
+        shell: bash
+        run: |
+          set -u
+          CHROME=$(command -v google-chrome || command -v chromium-browser || command -v chromium)
+          echo "Chrome: $CHROME"
+          mkdir -p assets/projects
+          capture() {
+            name="$1"; url="$2"
+            echo "Capturing $name <- $url"
+            "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars \
+              --window-size=1280,800 --virtual-time-budget=20000 \
+              --screenshot="assets/projects/$name.png" "$url" || true
+          }
+          capture excellence   "https://excellence-services-sarl.com"
+          capture saint-graal  "https://saintgraalivoirien.com"
+          capture alffa        "https://alffaniger.com"
+          capture global       "https://glsolutions.site"
+          capture stokari      "https://euphonious-platypus-d21181.netlify.app/auth/connexion"
+          capture crm          "https://360crm.excellence-services-sarl.com"
+          if command -v convert >/dev/null 2>&1; then
+            for f in assets/projects/*.png; do
+              [ -f "$f" ] || continue
+              convert "$f" -quality 82 -resize 1200x "${f%.png}.jpg" && rm "$f"
+            done
+          fi
+          ls -la assets/projects
+
+      - name: Commit screenshots
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/projects
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: capture project preview screenshots"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          else
+            echo "No changes to commit"
+          fi
