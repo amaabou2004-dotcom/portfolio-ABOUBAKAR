@@ -1,1 +1,1 @@
-const r={email:"[\xE0 remplir]",whatsapp:"[\xE0 remplir]",github:"[\xE0 remplir]",linkedin:"[\xE0 remplir]",formEndpoint:""};export{r as CONTACT_CONFIG};
+const r={email:"lesagenoir225@gmail.com",whatsapp:"+91 95604 90800",github:"https://github.com/amaabou2004-dotcom",linkedin:"https://www.linkedin.com/in/aboubakar-hamidou-amadou-8b7a80435",formEndpoint:""};export{r as CONTACT_CONFIG};
