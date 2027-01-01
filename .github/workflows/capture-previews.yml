@@ -36,10 +36,16 @@ jobs:
           capture excellence   "https://excellence-services-sarl.com"
           capture saint-graal  "https://saintgraalivoirien.com"
           capture alffa        "https://alffaniger.com"
+          capture global       "https://glsolutions.site"
           capture stokari      "https://euphonious-platypus-d21181.netlify.app/auth/connexion"
           capture crm          "https://360crm.excellence-services-sarl.com"
-          curl -fsSL -A "Mozilla/5.0" -o assets/projects/global.jpg \
-            "https://globalsolutions.one/assets/logos/social-card.jpg" || true
+          if [ -f assets/projects/global.png ] && [ "$(stat -c%s assets/projects/global.png)" -lt 60000 ]; then
+            echo "Global capture too small (likely bot-check screen), trying official image"
+            for cand in "https://globalsolutions.one/assets/logos/social-card.jpg" "https://glsolutions.site/assets/logos/logo.jpg"; do
+              if curl -fsSL -A "Mozilla/5.0" -o assets/projects/global.jpg "$cand"; then break; fi
+            done
+            if [ -f assets/projects/global.jpg ]; then rm -f assets/projects/global.png; fi
+          fi
           MAGICK=$(command -v magick || command -v convert || true)
           if [ -n "$MAGICK" ]; then
             for f in assets/projects/*.png; do
