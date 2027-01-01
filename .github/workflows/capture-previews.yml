@@ -2,6 +2,9 @@ name: Capture project previews
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["arena/**"]
+    paths: [".github/workflows/capture-previews.yml"]
 
 permissions:
   contents: write
