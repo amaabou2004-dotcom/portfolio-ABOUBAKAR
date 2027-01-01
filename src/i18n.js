@@ -10,13 +10,7 @@ function storedLang() {
 }
 
 function getLang() {
-  const s = storedLang();
-  if (s) return s;
-  try {
-    return (navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en";
-  } catch {
-    return "en";
-  }
+  return storedLang() || "fr";
 }
 
 let current = getLang();
