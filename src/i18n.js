@@ -162,7 +162,7 @@ const STR = {
     "contact.detailsTitle": "Contact details",
     "contact.introDetails": "Based in India and studying at Noida International University, I am open to exchanges with clients, recruiters and collaborators.",
     "contact.emailLabel": "Email",
-        "contact.fallbackNote": "All contact details are published above. The form opens your email software with a pre-filled message — just press Send there.",
+        "contact.fallbackNote": "All contact details are published above. The form sends your message straight to my database — I will reply by email.",
     "contact.errName": "Please enter your name or your organisation (minimum 2 characters).",
     "contact.errEmail": "Please enter a valid email address, e.g. name@domain.com.",
     "contact.errSubject": "Please choose the subject that best matches your enquiry.",
@@ -197,7 +197,7 @@ const STR = {
     "form.messagePlaceholder": "Describe your need, the context and the expected result…",
     "form.send": "Send message",
     "form.copy": "Copy message",
-    "form.hint": "Fields marked with an asterisk (*) are required. This site does not store your data in a database.",
+    "form.hint": "Fields marked with an asterisk (*) are required. Your message is stored securely in my Supabase database.",
     "footer.rights": "Aboubakar Amadou · Aboubakar Labs. All rights reserved.",
     "footer.top": "Back to top ↑"
   },
@@ -347,7 +347,7 @@ const STR = {
     "contact.detailsTitle": "Coordonnées",
     "contact.introDetails": "Basé en Inde, étudiant à la Noida International University, je suis ouvert aux échanges avec clients, recruteurs et collaborateurs.",
     "contact.emailLabel": "E-mail",
-        "contact.fallbackNote": "Toutes les coordonnées sont publiées ci-dessus. Le formulaire ouvre votre logiciel de messagerie avec un message prérempli — il suffit de cliquer sur Envoyer.",
+        "contact.fallbackNote": "Toutes les coordonnées sont publiées ci-dessus. Le formulaire envoie votre message directement dans ma base de données — je vous réponds ensuite par e-mail.",
     "contact.errName": "Indiquez votre nom ou celui de votre organisation (2 caractères minimum).",
     "contact.errEmail": "Saisissez une adresse e-mail valide, par exemple nom@domaine.com.",
     "contact.errSubject": "Choisissez le sujet qui correspond le mieux à votre demande.",
@@ -382,7 +382,7 @@ const STR = {
     "form.messagePlaceholder": "Décrivez votre besoin, le contexte et le résultat souhaité…",
     "form.send": "Envoyer le message",
     "form.copy": "Copier le message",
-    "form.hint": "Les champs marqués d’un astérisque (*) sont obligatoires. Ce site ne stocke pas vos données dans une base de données.",
+    "form.hint": "Les champs marqués d’un astérisque (*) sont obligatoires. Votre message est enregistré de façon sécurisée dans ma base de données Supabase.",
     "footer.rights": "Aboubakar Amadou · Aboubakar Labs. Tous droits réservés.",
     "footer.top": "Retour en haut ↑"
   }

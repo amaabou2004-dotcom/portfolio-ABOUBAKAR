@@ -1,2 +1,299 @@
-import{CONTACT_CONFIG as l}from"./content.js";import{t as LT}from"./i18n.js";const E=o=>{const e=String(o||"").trim();return!e||/^\[.*\]$/.test(e)},v=o=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(o||"").trim()),L=o=>{try{const e=new URL(String(o).trim());return e.protocol==="https:"||e.protocol==="http:"}catch{return!1}};function V(){$(),A()}function b(o,e,a=!1){const n=document.createElement("a");return n.className="contact-link",n.href=o,n.textContent=e,a&&(n.target="_blank",n.rel="noopener noreferrer"),n}function $(){const o=l;document.querySelectorAll("[data-contact-value]").forEach(e=>{const a=e.dataset.contactValue,n=String(o[a]||"").trim();if(E(n))return;let c=null;if(a==="email"&&v(n))c=b(`mailto:${n}`,n);else if(a==="whatsapp"){const m=n.replace(/[^\d]/g,"");m.length>=8&&(c=b(`https://wa.me/${m}`,n,!0))}else(a==="github"||a==="linkedin")&&L(n)&&(c=b(n,n.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""),!0));c&&e.replaceWith(c)})}function A(){const o=document.querySelector("#contact-form");if(!o)return;o.noValidate=!0;const e={name:o.elements.namedItem("name"),email:o.elements.namedItem("email"),subject:o.elements.namedItem("subject"),message:o.elements.namedItem("message")},a=document.querySelector("#form-status"),n=document.querySelector("#submit-button"),c=document.querySelector("#copy-message"),m=document.querySelector("#message-count"),h=document.querySelector('meta[name="form-endpoint"]')?.content?.trim()||String(l.formEndpoint||"").trim(),y=!E(l.email)&&v(l.email)?String(l.email).trim():"",p={name:document.querySelector("#erreur-name"),email:document.querySelector("#erreur-email"),subject:document.querySelector("#erreur-subject"),message:document.querySelector("#erreur-message")},j={name:t=>t.trim().length>=2?"":LT("contact.errName"),email:t=>v(t)?"":LT("contact.errEmail"),subject:t=>t.trim()?"":LT("contact.errSubject"),message:t=>t.trim().length>=20?"":LT("contact.errMessage")};function d(t){const i=e[t],r=j[t](i.value),s=p[t];return r?(i.setAttribute("aria-invalid","true"),s&&(s.textContent=r)):(i.removeAttribute("aria-invalid"),s&&(s.textContent="")),!r}function u(t,i){a.hidden=!1,a.className=`form-status status-${t}`,a.textContent=i}function f(){const t=e.message.value.length;m.textContent=`${t} / 2000`}f(),Object.keys(e).forEach(t=>{const i=e[t];i.addEventListener("blur",()=>d(t)),i.addEventListener("input",()=>{i.getAttribute("aria-invalid")==="true"&&d(t),t==="message"&&f()}),i.tagName==="SELECT"&&i.addEventListener("change",()=>d(t))});function C(){const t=e.subject.options[e.subject.selectedIndex]?.text||e.subject.value;return[LT("contact.greeting"),"",e.message.value.trim(),"","\u2014",`${LT("contact.nameLine")} ${e.name.value.trim()}`,`${LT("contact.emailLine")} ${e.email.value.trim()}`,`${LT("contact.subjectLine")} ${t}`].join(`
-`)}async function w(){if(!e.message.value.trim())return u("info",LT("contact.emptyMsg")),e.message.focus(),!1;const t=C();try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(t);else{const r=document.createElement("textarea");r.value=t,r.setAttribute("readonly",""),r.style.position="fixed",r.style.opacity="0",document.body.appendChild(r),r.select();const s=document.execCommand("copy");if(r.remove(),!s)throw new Error("copy-failed")}u("success",LT("contact.copiedMsg"));const i=c.textContent;return c.textContent=LT("contact.copiedBtn"),setTimeout(()=>{c.textContent=i},2200),!0}catch{return u("error",LT("contact.copyFail")),!1}}c.addEventListener("click",w),o.addEventListener("submit",async t=>{if(t.preventDefault(),Object.keys(e).map(d).includes(!1)){u("error",LT("contact.errFields"));const r=Object.keys(e).find(s=>!e[s].checkValidity||e[s].getAttribute("aria-invalid")==="true");r&&e[r].focus();return}if(h){n.disabled=!0,n.setAttribute("aria-busy","true");const r=n.querySelector("span")?.textContent,s=n.querySelector("span");s&&(s.textContent=LT("contact.sending")),u("info",LT("contact.sendingWait"));const x=new AbortController,q=setTimeout(()=>x.abort(),15e3);try{const z=new FormData(o),S=await fetch(h,{method:"POST",body:z,headers:{Accept:"application/json"},signal:x.signal});if(!S.ok)throw new Error(`HTTP ${S.status}`);o.reset(),Object.keys(e).forEach(g=>{e[g].removeAttribute("aria-invalid"),p[g]&&(p[g].textContent="")}),f(),u("success",LT("contact.sentOk"))}catch{u("error",LT("contact.sendFail"))}finally{clearTimeout(q),n.disabled=!1,n.removeAttribute("aria-busy"),s&&r&&(s.textContent=r)}return}if(y){const r=e.subject.options[e.subject.selectedIndex]?.text||LT("contact.title"),s=`mailto:${y}?subject=${encodeURIComponent(`[Portfolio] ${r}`)}&body=${encodeURIComponent(C())}`;window.location.href=s,u("info",LT("contact.mailOpen"));return}u("info",LT("contact.directDisabled")),a.focus?.({preventScroll:!0})})}export{V as initContact};
+import { CONTACT_CONFIG } from "./content.js";
+import { t as LT, getLang } from "./i18n.js";
+import { isSupabaseConfigured, submitContactMessage } from "./supabase.js";
+
+const isBlankOrPlaceholder = (value) => {
+  const text = String(value || "").trim();
+  return !text || /^\[.*\]$/.test(text);
+};
+
+const isValidEmail = (value) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || "").trim());
+
+const isValidHttpUrl = (value) => {
+  try {
+    const url = new URL(String(value).trim());
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
+function buildContactLink(href, text, external = false) {
+  const link = document.createElement("a");
+  link.className = "contact-link";
+  link.href = href;
+  link.textContent = text;
+  if (external) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  return link;
+}
+
+function renderContactLinks() {
+  document.querySelectorAll("[data-contact-value]").forEach((slot) => {
+    const kind = slot.dataset.contactValue;
+    const value = String(CONTACT_CONFIG[kind] || "").trim();
+    if (isBlankOrPlaceholder(value)) return;
+
+    let link = null;
+    if (kind === "email" && isValidEmail(value)) {
+      link = buildContactLink(`mailto:${value}`, value);
+    } else if (kind === "whatsapp") {
+      const digits = value.replace(/[^\d]/g, "");
+      if (digits.length >= 8) {
+        link = buildContactLink(`https://wa.me/${digits}`, value, true);
+      }
+    } else if ((kind === "github" || kind === "linkedin") && isValidHttpUrl(value)) {
+      const label = value
+        .replace(/^https?:\/\/(www\.)?/, "")
+        .replace(/\/$/, "");
+      link = buildContactLink(value, label, true);
+    }
+
+    if (link) slot.replaceWith(link);
+  });
+}
+
+function initContactForm() {
+  const form = document.querySelector("#contact-form");
+  if (!form) return;
+  form.noValidate = true;
+
+  const fields = {
+    name: form.elements.namedItem("name"),
+    email: form.elements.namedItem("email"),
+    subject: form.elements.namedItem("subject"),
+    message: form.elements.namedItem("message"),
+  };
+  const statusBox = document.querySelector("#form-status");
+  const submitButton = document.querySelector("#submit-button");
+  const copyButton = document.querySelector("#copy-message");
+  const messageCount = document.querySelector("#message-count");
+  const formEndpoint =
+    document.querySelector('meta[name="form-endpoint"]')?.content?.trim() ||
+    String(CONTACT_CONFIG.formEndpoint || "").trim();
+  const ownerEmail =
+    !isBlankOrPlaceholder(CONTACT_CONFIG.email) && isValidEmail(CONTACT_CONFIG.email)
+      ? String(CONTACT_CONFIG.email).trim()
+      : "";
+
+  const errors = {
+    name: document.querySelector("#erreur-name"),
+    email: document.querySelector("#erreur-email"),
+    subject: document.querySelector("#erreur-subject"),
+    message: document.querySelector("#erreur-message"),
+  };
+
+  const validators = {
+    name: (value) => (value.trim().length >= 2 ? "" : LT("contact.errName")),
+    email: (value) => (isValidEmail(value) ? "" : LT("contact.errEmail")),
+    subject: (value) => (value.trim() ? "" : LT("contact.errSubject")),
+    message: (value) =>
+      value.trim().length >= 20 ? "" : LT("contact.errMessage"),
+  };
+
+  function validateField(key) {
+    const field = fields[key];
+    const errorText = validators[key](field.value);
+    const errorSlot = errors[key];
+    if (errorText) {
+      field.setAttribute("aria-invalid", "true");
+      if (errorSlot) errorSlot.textContent = errorText;
+    } else {
+      field.removeAttribute("aria-invalid");
+      if (errorSlot) errorSlot.textContent = "";
+    }
+    return !errorText;
+  }
+
+  function showStatus(kind, text) {
+    if (!statusBox) return;
+    statusBox.hidden = false;
+    statusBox.className = `form-status status-${kind}`;
+    statusBox.textContent = text;
+  }
+
+  function updateCounter() {
+    if (!messageCount) return;
+    messageCount.textContent = `${fields.message.value.length} / 2000`;
+  }
+  updateCounter();
+
+  Object.keys(fields).forEach((key) => {
+    const field = fields[key];
+    field.addEventListener("blur", () => validateField(key));
+    field.addEventListener("input", () => {
+      if (field.getAttribute("aria-invalid") === "true") validateField(key);
+      if (key === "message") updateCounter();
+    });
+    if (field.tagName === "SELECT") {
+      field.addEventListener("change", () => validateField(key));
+    }
+  });
+
+  function composeMessage() {
+    const subjectLabel =
+      fields.subject.options[fields.subject.selectedIndex]?.text ||
+      fields.subject.value;
+    return [
+      LT("contact.greeting"),
+      "",
+      fields.message.value.trim(),
+      "",
+      "—",
+      `${LT("contact.nameLine")} ${fields.name.value.trim()}`,
+      `${LT("contact.emailLine")} ${fields.email.value.trim()}`,
+      `${LT("contact.subjectLine")} ${subjectLabel}`,
+    ].join("\n");
+  }
+
+  async function copyMessage() {
+    if (!fields.message.value.trim()) {
+      showStatus("info", LT("contact.emptyMsg"));
+      fields.message.focus();
+      return false;
+    }
+    const text = composeMessage();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        const ok = document.execCommand("copy");
+        helper.remove();
+        if (!ok) throw new Error("copy-failed");
+      }
+      showStatus("success", LT("contact.copiedMsg"));
+      const originalLabel = copyButton.textContent;
+      copyButton.textContent = LT("contact.copiedBtn");
+      setTimeout(() => {
+        copyButton.textContent = originalLabel;
+      }, 2200);
+      return true;
+    } catch {
+      showStatus("error", LT("contact.copyFail"));
+      return false;
+    }
+  }
+
+  copyButton?.addEventListener("click", copyMessage);
+
+  function resetAfterSend() {
+    form.reset();
+    Object.keys(fields).forEach((key) => {
+      fields[key].removeAttribute("aria-invalid");
+      if (errors[key]) errors[key].textContent = "";
+    });
+    updateCounter();
+  }
+
+  // Shared sending state (button busy + status), used by Supabase and by
+  // the legacy formEndpoint fallback.
+  async function sendWith(sendFn) {
+    const labelSpan = submitButton?.querySelector("span");
+    const originalLabel = labelSpan?.textContent;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.setAttribute("aria-busy", "true");
+    }
+    if (labelSpan) labelSpan.textContent = LT("contact.sending");
+    showStatus("info", LT("contact.sendingWait"));
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      await sendFn(controller.signal);
+      resetAfterSend();
+      showStatus("success", LT("contact.sentOk"));
+    } catch {
+      showStatus("error", LT("contact.sendFail"));
+    } finally {
+      clearTimeout(timeoutId);
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+      }
+      if (labelSpan && originalLabel) labelSpan.textContent = originalLabel;
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const results = Object.keys(fields).map(validateField);
+    if (results.includes(false)) {
+      showStatus("error", LT("contact.errFields"));
+      const firstInvalid = Object.keys(fields).find(
+        (key) => fields[key].getAttribute("aria-invalid") === "true",
+      );
+      if (firstInvalid) fields[firstInvalid].focus();
+      return;
+    }
+
+    // 1) Primary channel: save the message in the Supabase database.
+    if (isSupabaseConfigured()) {
+      const pageUrl =
+        location.origin && location.origin !== "null"
+          ? `${location.origin}${location.pathname}`
+          : location.pathname;
+      await sendWith((signal) =>
+        submitContactMessage(
+          {
+            name: fields.name.value.trim(),
+            email: fields.email.value.trim(),
+            subject: fields.subject.value,
+            message: fields.message.value.trim(),
+            locale: getLang() === "en" ? "en" : "fr",
+            page_url: pageUrl,
+          },
+          { signal },
+        ),
+      );
+      return;
+    }
+
+    // 2) Legacy fallback: POST to a custom endpoint if one is configured.
+    if (formEndpoint) {
+      await sendWith((signal) =>
+        fetch(formEndpoint, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+          signal,
+        }).then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }),
+      );
+      return;
+    }
+
+    // 3) Last resort: open the visitor's email software, pre-filled.
+    if (ownerEmail) {
+      const subjectLabel =
+        fields.subject.options[fields.subject.selectedIndex]?.text ||
+        LT("contact.title");
+      const mailto = `mailto:${ownerEmail}?subject=${encodeURIComponent(
+        `[Portfolio] ${subjectLabel}`,
+      )}&body=${encodeURIComponent(composeMessage())}`;
+      window.location.href = mailto;
+      showStatus("info", LT("contact.mailOpen"));
+      return;
+    }
+
+    showStatus("info", LT("contact.directDisabled"));
+    statusBox?.focus?.({ preventScroll: true });
+  });
+}
+
+export function initContact() {
+  renderContactLinks();
+  initContactForm();
+}
