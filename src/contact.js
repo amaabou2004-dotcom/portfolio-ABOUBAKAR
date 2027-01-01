@@ -1,6 +1,7 @@
 import { CONTACT_CONFIG } from "./content.js";
 import { t as LT, getLang } from "./i18n.js";
 import { isSupabaseConfigured, submitContactMessage } from "./supabase.js";
+import { getSiteOverrides } from "./overrides.js";
 
 const isBlankOrPlaceholder = (value) => {
   const text = String(value || "").trim();
@@ -31,8 +32,33 @@ function buildContactLink(href, text, external = false) {
   return link;
 }
 
+function kindFromHref(href) {
+  const value = String(href || "");
+  if (value.startsWith("mailto:")) return "email";
+  if (value.includes("wa.me")) return "whatsapp";
+  if (value.includes("github.com")) return "github";
+  if (value.includes("linkedin.com")) return "linkedin";
+  return null;
+}
+
+// (Ré)affiche les coordonnées publiques. Idempotent : peut être rappelé
+// après l'arrivée des modifications faites dans l'espace admin.
 function renderContactLinks() {
-  document.querySelectorAll("[data-contact-value]").forEach((slot) => {
+  document.querySelectorAll(".contact-list li").forEach((item) => {
+    const box = item.querySelector("div");
+    if (!box) return;
+
+    let slot = box.querySelector("[data-contact-value]");
+    if (!slot) {
+      const current = box.querySelector("a.contact-link");
+      const kind = current ? kindFromHref(current.href) : null;
+      if (!kind) return;
+      slot = document.createElement("span");
+      slot.className = "placeholder-value";
+      slot.dataset.contactValue = kind;
+      current.replaceWith(slot);
+    }
+
     const kind = slot.dataset.contactValue;
     const value = String(CONTACT_CONFIG[kind] || "").trim();
     if (isBlankOrPlaceholder(value)) return;
@@ -71,13 +97,6 @@ function initContactForm() {
   const submitButton = document.querySelector("#submit-button");
   const copyButton = document.querySelector("#copy-message");
   const messageCount = document.querySelector("#message-count");
-  const formEndpoint =
-    document.querySelector('meta[name="form-endpoint"]')?.content?.trim() ||
-    String(CONTACT_CONFIG.formEndpoint || "").trim();
-  const ownerEmail =
-    !isBlankOrPlaceholder(CONTACT_CONFIG.email) && isValidEmail(CONTACT_CONFIG.email)
-      ? String(CONTACT_CONFIG.email).trim()
-      : "";
 
   const errors = {
     name: document.querySelector("#erreur-name"),
@@ -238,6 +257,15 @@ function initContactForm() {
       return;
     }
 
+    // Coordonnées et endpoint relus au moment de l'envoi (modifications admin).
+    const formEndpoint =
+      document.querySelector('meta[name="form-endpoint"]')?.content?.trim() ||
+      String(CONTACT_CONFIG.formEndpoint || "").trim();
+    const ownerEmail =
+      !isBlankOrPlaceholder(CONTACT_CONFIG.email) && isValidEmail(CONTACT_CONFIG.email)
+        ? String(CONTACT_CONFIG.email).trim()
+        : "";
+
     // 1) Primary channel: save the message in the Supabase database.
     if (isSupabaseConfigured()) {
       const pageUrl =
@@ -296,4 +324,8 @@ function initContactForm() {
 export function initContact() {
   renderContactLinks();
   initContactForm();
+  // Quand les modifications admin arrivent, réafficher les coordonnées à jour.
+  getSiteOverrides()
+    .then(() => renderContactLinks())
+    .catch(() => {});
 }

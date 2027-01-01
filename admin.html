@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Espace admin — Aboubakar Labs</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <header class="admin-top">
+    <a class="back-link" href="./index.html">← Retour au site</a>
+    <span class="admin-title">Espace admin · Aboubakar Labs</span>
+    <button id="logout-btn" type="button" class="btn-ghost" hidden>Se déconnecter</button>
+  </header>
+
+  <main class="admin-main">
+    <!-- Connexion -->
+    <section id="login-view" class="card login-card">
+      <h1>Accès administrateur</h1>
+      <p>Entrez le mot de passe pour voir les demandes reçues et modifier le contenu du site.</p>
+      <form id="login-form">
+        <label for="admin-password">Mot de passe</label>
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="btn-primary">Entrer</button>
+      </form>
+      <p class="hint">Astuce : sur le site public, un <strong>double-clic sur le logo ABOUBAKAR</strong> mène directement ici.</p>
+    </section>
+
+    <!-- Panneau d'administration -->
+    <section id="panel-view" hidden>
+      <div class="stats">
+        <div class="stat"><span id="stat-total" class="stat-num">—</span><span class="stat-label">Demandes reçues</span></div>
+        <div class="stat"><span id="stat-new" class="stat-num">—</span><span class="stat-label">Nouvelles</span></div>
+      </div>
+
+      <nav class="tabs" aria-label="Sections admin">
+        <button type="button" class="tab active" data-tab="messages">Demandes reçues</button>
+        <button type="button" class="tab" data-tab="texts">Textes du site</button>
+        <button type="button" class="tab" data-tab="coords">Coordonnées &amp; projets</button>
+      </nav>
+
+      <!-- Demandes -->
+      <section id="pane-messages" class="pane">
+        <div class="toolbar">
+          <input id="search-messages" type="search" placeholder="Rechercher (nom, e-mail, message…)">
+          <button id="reload-messages" type="button" class="btn-secondary">Actualiser</button>
+        </div>
+        <div id="messages-list"></div>
+        <p id="messages-empty" class="empty" hidden>Aucune demande pour le moment. Quand un visiteur enverra le formulaire du site, sa demande apparaîtra ici.</p>
+        <p id="messages-status" class="status" role="status"></p>
+      </section>
+
+      <!-- Textes -->
+      <section id="pane-texts" class="pane" hidden>
+        <p class="note">Modifiez les textes en français et/ou en anglais. Seuls les textes différents de l’original sont enregistrés ; le site public les appliquera automatiquement au prochain chargement. Les clés contenant « html » acceptent du HTML simple (ex. <code>&lt;strong&gt;</code>).</p>
+        <div class="toolbar">
+          <input id="search-texts" type="search" placeholder="Rechercher une clé ou un texte… (ex : hero, projects, contact)">
+        </div>
+        <div id="texts-groups"></div>
+        <div class="save-bar">
+          <button id="save-texts" type="button" class="btn-primary">Enregistrer les textes</button>
+          <span id="texts-status" class="status" role="status"></span>
+        </div>
+      </section>
+
+      <!-- Coordonnées & projets -->
+      <section id="pane-coords" class="pane" hidden>
+        <h2>Coordonnées affichées sur le site</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="coord-email">E-mail</label>
+            <input id="coord-email" type="email">
+          </div>
+          <div class="field">
+            <label for="coord-whatsapp">WhatsApp (numéro affiché)</label>
+            <input id="coord-whatsapp" type="text">
+          </div>
+          <div class="field">
+            <label for="coord-github">GitHub (URL complète)</label>
+            <input id="coord-github" type="url">
+          </div>
+          <div class="field">
+            <label for="coord-linkedin">LinkedIn (URL complète)</label>
+            <input id="coord-linkedin" type="url">
+          </div>
+        </div>
+        <div class="save-bar inline">
+          <button id="save-coords" type="button" class="btn-primary">Enregistrer les coordonnées</button>
+        </div>
+
+        <h2>Liens des boutons projets</h2>
+        <div class="form-grid">
+          <div class="field"><label for="proj-excellence">Excellence Services SARL</label><input id="proj-excellence" type="url"></div>
+          <div class="field"><label for="proj-saint-graal">Saint Graal Ivoirien</label><input id="proj-saint-graal" type="url"></div>
+          <div class="field"><label for="proj-alffa">ALFFA Niger</label><input id="proj-alffa" type="url"></div>
+          <div class="field"><label for="proj-global">Global Solutions</label><input id="proj-global" type="url"></div>
+          <div class="field"><label for="proj-stokari">Stokari</label><input id="proj-stokari" type="url"></div>
+          <div class="field"><label for="proj-crm">Excellence360 CRM</label><input id="proj-crm" type="url"></div>
+        </div>
+        <div class="save-bar inline">
+          <button id="save-projects" type="button" class="btn-primary">Enregistrer les liens</button>
+        </div>
+        <p id="content-status" class="status" role="status"></p>
+        <p class="note">Les images des projets et le guépard 3D restent des fichiers du site (dossier <code>assets/</code>, <code>cheetah/</code>) : demandez-moi un changement si nécessaire.</p>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="./src/admin.js"></script>
+</body>
+</html>

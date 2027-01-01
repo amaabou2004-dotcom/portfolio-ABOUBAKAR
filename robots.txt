@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /admin.css
+Disallow: /src/admin.js

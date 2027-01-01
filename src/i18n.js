@@ -451,4 +451,4 @@ function initI18n() {
   } catch {}
 }
 
-export { applyLang, getLang, initI18n, setLanguage, t };
+export { applyLang, getLang, initI18n, setLanguage, t, STR };

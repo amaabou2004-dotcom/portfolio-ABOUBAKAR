@@ -56,3 +56,32 @@ order by created_at desc;
   formulaire et le bouton « Copier le message » reste disponible.
 - `src/contact.js` : essaie Supabase d'abord, puis l'ancien endpoint
   (`formEndpoint`, vide par défaut), puis le repli e-mail (`mailto:`).
+
+---
+
+## Espace admin (page `admin.html`)
+
+- Accès : **double-clic sur le logo** du site public, ou directement `/admin.html`.
+- Le mot de passe est vérifié **côté serveur** par la fonction Edge
+  `portfolio-admin` (secret Supabase `ADMIN_PASSWORD`) : il n'apparaît ni
+  dans le code du site, ni dans ce dépôt. Le changer : Supabase →
+  Edge Functions → `portfolio-admin` → secrets, ou demandez une mise à jour.
+- Elle permet de : voir les demandes de `contact_messages` (statut
+  `new`/`read`/`replied`/`archived`, modification, suppression, réponse
+  e-mail en un clic) et d'éditer le contenu du site.
+
+## Table `site_content` — contenu éditable du site
+
+| Clé | Contenu |
+|---|---|
+| `i18n_overrides` | `{ fr: { "cle": "texte" }, en: { ... } }` — remplace les textes du site |
+| `contact_config` | `{ email, whatsapp, github, linkedin }` — coordonnées publiques |
+| `project_links` | `{ excellence, saint-graal, alffa, global, stokari, crm }` — URLs des boutons projets |
+
+- Lecture publique (`anon` SELECT, RLS) : au chargement, `src/overrides.js`
+  applique ces valeurs par-dessus le contenu intégré au code. Si Supabase
+  est injoignable, le site garde son contenu d'origine.
+- Écriture uniquement via la fonction Edge admin (service_role), jamais
+  depuis le navigateur avec une clé publique.
+- Migration : `supabase/migrations/20270102_create_portfolio_site_content.sql`,
+  fonction : `supabase/functions/portfolio-admin/index.ts`.
