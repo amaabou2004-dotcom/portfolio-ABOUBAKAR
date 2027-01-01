@@ -1,0 +1,1 @@
+import{initTheme as e}from"./theme.js";import{createHud as r}from"./hud.js";import{initContact as n}from"./contact.js";e(),r(),n();const t=document.querySelector("#current-year");t&&(t.textContent=String(new Date().getFullYear())),document.documentElement.dataset.uiReady="true";
